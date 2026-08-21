@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum BookStatus {
+  Available
+  Unavailable
+}
+
+enum MemberStatus {
+  Active
+  Inactive
+  Suspended
+}
+
+enum BorrowingStatus {
+  Borrowed
+  Returned
+  Overdue
+}
+
+model Book {
+  id                Int        @id @default(autoincrement())
+  title             String
+  author            String
+  category          String
+  isbn              String     @unique
+  publisher         String
+  quantity          Int
+  availableQuantity Int
+  shelf             String
+  status            BookStatus @default(Available)
+
+  borrowings        Borrowing[]
+
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+}
+
+model Member {
+  id               Int           @id @default(autoincrement())
+  fullName         String
+  studentId        String        @unique
+  phone            String
+  email            String
+  department       String
+  registrationDate DateTime      @default(now())
+  status           MemberStatus  @default(Active)
+
+  borrowings       Borrowing[]
+
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+}
+
+model Borrowing {
+  id         Int             @id @default(autoincrement())
+
+  memberId   Int
+  bookId     Int
+
+  borrowDate DateTime        @default(now())
+  dueDate    DateTime
+  returnDate DateTime?
+  status     BorrowingStatus @default(Borrowed)
+
+  member     Member          @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  book       Book            @relation(fields: [bookId], references: [id], onDelete: Restrict)
+
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+}
